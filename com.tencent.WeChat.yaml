@@ -111,3 +111,6 @@ modules:
 
       - type: file
         path: com.tencent.WeChat.desktop
+
+      - type: file
+        path: wechat-appex.sh
