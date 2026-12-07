@@ -8,41 +8,59 @@ separate-locales: false
 finish-args:
   - --share=ipc
   - --share=network
-  - --socket=wayland
-  - --socket=fallback-x11
+  - --socket=x11
   - --socket=pulseaudio
   - --device=all
+  # File Manager
+  - --talk-name=org.freedesktop.FileManager1
   # System tray icon
   - --talk-name=org.freedesktop.Notifications
   - --talk-name=org.kde.StatusNotifierWatcher
-  # Uses legacy StatusNotifier implementation
-  - --own-name=org.kde.*
   # Files
-  - --filesystem=xdg-documents
-  - --filesystem=xdg-pictures
+  - --filesystem=xdg-desktop
+  - --filesystem=xdg-public
   - --persist=.xwechat
   - --persist=xwechat_files
+  # Font config
+  - --filesystem=xdg-config/fontconfig:ro
   # Hidpi scale
   - --env=QT_AUTO_SCREEN_SCALE_FACTOR=1
-  # Fix broken UI on non-english locales
-  - --env=LC_NUMERIC=C
-  - --env=FONTCONFIG_FILE=/app/etc/fonts/fonts.conf
+  # Fix `Could not find the Qt platform plugin "wayland"`
+  - --unset-env=QT_QPA_PLATFORM
 
 modules:
   - name: fontconfig
     buildsystem: simple
     build-commands:
-      - install -Dm644 local.conf -t $FLATPAK_DEST/etc/fonts/
+      - install -Dm644 fonts.conf -t $FLATPAK_DEST/etc/fonts/
       - install -Dm644 70-noto-cjk.conf -t $FLATPAK_DEST/etc/fonts/conf.d/
       - install -Dm644 75-noto-color-emoji.conf -t $FLATPAK_DEST/etc/fonts/conf.d/
     sources:
       - type: file
-        path: fontconfig/local.conf
+        path: fontconfig/fonts.conf
       - type: file
         path: fontconfig/75-noto-color-emoji.conf
       - type: file
         url: https://gitlab.archlinux.org/archlinux/packaging/packages/noto-fonts-cjk/-/raw/5fd3534bf7a6e26c7506dc8f40dcd89f37d35627/70-noto-cjk.conf
         sha256: 2417ac0e6720fe8da55ee59f16e36cfe96737bc21432460a322bb0f395e3a521
+
+  # Remove execstack from shared libraries
+  - name: patchelf
+    sources:
+      - type: archive
+        url: https://github.com/NixOS/patchelf/releases/download/0.18.0/patchelf-0.18.0.tar.gz
+        sha256: 64de10e4c6b8b8379db7e87f58030f336ea747c0515f381132e810dbf84a86e7
+    cleanup:
+      - /share
+
+  - name: libappid-notifier
+    buildsystem: simple
+    build-commands:
+      - make && make install PREFIX=$FLATPAK_DEST
+    sources:
+      - type: git
+        url: https://github.com/web1n/libappid-notifier
+        branch: main
 
   - name: wechat
     buildsystem: simple
@@ -60,6 +78,7 @@ modules:
           - bsdtar -O -xf wechat.deb data.* | bsdtar --no-same-owner -xf -
           - mv opt/wechat wechat
           - rm -rf wechat.deb usr opt
+          - patchelf --clear-execstack wechat/libandromeda.so wechat/libowl.so wechat/libvoipCodec.so
 
       - type: extra-data
         filename: wechat.deb
