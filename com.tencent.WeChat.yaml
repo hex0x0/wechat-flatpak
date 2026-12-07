@@ -47,7 +47,7 @@ modules:
   - name: wechat
     buildsystem: simple
     build-commands:
-      - install -Dm755 apply_extra.sh -t $FLATPAK_DEST/bin/apply_extra
+      - install -Dm755 apply_extra.sh $FLATPAK_DEST/bin/apply_extra
       - install -Dm755 wechat.sh $FLATPAK_DEST/bin/wechat
       - install -Dm755 dde-file-manager.sh $FLATPAK_DEST/bin/dde-file-manager
       - install -Dm644 com.tencent.WeChat.metainfo.xml -t $FLATPAK_DEST/share/metainfo
