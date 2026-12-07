@@ -18,7 +18,7 @@ finish-args:
   - --talk-name=org.kde.StatusNotifierWatcher
   # Files
   - --filesystem=xdg-desktop
-  - --filesystem=xdg-public
+  - --filesystem=xdg-public-share
   - --persist=.xwechat
   - --persist=xwechat_files
   # Font config
