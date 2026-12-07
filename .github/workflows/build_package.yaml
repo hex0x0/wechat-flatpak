@@ -13,8 +13,8 @@ jobs:
         include:
           - arch: x86_64
             runner: ubuntu-24.04
-          - arch: aarch64
-            runner: ubuntu-24.04-arm
+          # - arch: aarch64
+            # runner: ubuntu-24.04-arm
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
           flatpak-builder --arch=${{ matrix.arch }} --install --user build com.tencent.WeChat.yaml
           flatpak build-bundle --arch=${{ matrix.arch }} ~/.local/share/flatpak/repo/ com.tencent.WeChat-${{ matrix.arch }}.flatpak com.tencent.WeChat
       - name: Upload to Artifact
-        uses: actions/upload-artifact@vorg.freedesktop.Sdk4
+        uses: actions/upload-artifact@v4
         with:
           name: flatpak-bundle-${{ matrix.arch }}
           path: com.tencent.WeChat-${{ matrix.arch }}.flatpak
