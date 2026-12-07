@@ -17,8 +17,8 @@ finish-args:
   - --talk-name=org.freedesktop.Notifications
   - --talk-name=org.kde.StatusNotifierWatcher
   # Files
-  - --filesystem=xdg-desktop
-  - --filesystem=xdg-public-share
+  # - --filesystem=xdg-desktop
+  # - --filesystem=xdg-public-share
   - --persist=.xwechat
   - --persist=xwechat_files
   # Font config
@@ -65,12 +65,13 @@ modules:
   - name: wechat
     buildsystem: simple
     build-commands:
-      - install -Dm755 apply_extra.sh $FLATPAK_DEST/bin/apply_extra
-      - install -Dm755 wechat.sh $FLATPAK_DEST/bin/wechat
-      - install -Dm755 dde-file-manager.sh $FLATPAK_DEST/bin/dde-file-manager
       - install -Dm644 com.tencent.WeChat.metainfo.xml -t $FLATPAK_DEST/share/metainfo
       - install -Dm644 com.tencent.WeChat.png -t $FLATPAK_DEST/share/icons/hicolor/256x256/apps
       - install -Dm644 com.tencent.WeChat.desktop -t $FLATPAK_DEST/share/applications
+      - install -Dm755 apply_extra.sh $FLATPAK_DEST/bin/apply_extra
+      - install -Dm755 wechat.sh $FLATPAK_DEST/bin/wechat
+      - install -Dm755 dde-file-manager.sh $FLATPAK_DEST/bin/dde-file-manager
+      - install -Dm755 wechat-appex.sh $FLATPAK_DEST/bin/wechat-appex
     sources:
       - type: script
         dest-filename: apply_extra.sh
@@ -79,6 +80,8 @@ modules:
           - mv opt/wechat wechat
           - rm -rf wechat.deb usr opt
           - patchelf --clear-execstack wechat/libandromeda.so wechat/libowl.so wechat/libvoipCodec.so
+          - mv wechat/RadiumWMPF/runtime/WeChatAppEx wechat/RadiumWMPF/runtime/WeChatAppEx.bin
+          - ln -sf /app/bin/wechat-appex wechat/RadiumWMPF/runtime/WeChatAppEx
 
       - type: extra-data
         filename: wechat.deb
